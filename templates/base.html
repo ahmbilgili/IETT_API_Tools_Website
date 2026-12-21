@@ -1,45 +1,42 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <nav class="navbar navbar-expand bg-primary">
-      <div class="collapse navbar-collapse d-flex flex-row justify-content-center">
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item">
-            <a class="nav-link link-light" href="announcements">Announcements</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link link-light" href="archive">Archive</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link link-light" href="passenger_count">Passenger Counts</a>
-          </li>          
-          <li class="nav-item">
-            <a class="nav-link link-light" href="line_service">Line Service</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link link-light" href="departure_hours">Departure Hours</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link link-light" href="version">Version</a>
-          </li>
-        </ul>
-      </div>
-  </nav>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/site.css') }}" rel="stylesheet">
   {% block head %}{% endblock %}
 </head>
-<section class="content">
-  {% block content %}{% endblock %}
-  <div class="d-flex flex-row justify-content-center">
-    <div class="d-flex flex-column">
-      <p class="text-danger">IMPORTANT: IETT endpoints are not reliable. There's a possiblity of temporary downtime at any time period.</p>
-      <p class="text-danger">So we don't guarantee 24/7 uptime for all features.</p>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">iettapi.com</a>
+      <nav class="site-nav" aria-label="Main">
+        {% for path, label in [
+          ("/announcements", "Announcements"),
+          ("/archive", "Archive"),
+          ("/passenger_count", "Passenger Counts"),
+          ("/line_service", "Line Service"),
+          ("/departure_hours", "Departure Hours"),
+          ("/version", "Version"),
+        ] %}
+        <a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
     </div>
-  </div>
-  <div class="position-fixed bottom-0 end-0 m-3 d-flex flex-column align-items-end">
-      <button type="submit" class="btn btn-secondary px-4">
-          <a class="nav-link link-light" href="feedback" style="padding: 0;">Give a feedback</a>
-      </button>
-  </div>
-</section>
+  </header>
+  <main id="content">
+    <div class="wrap">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Important:</strong> IETT endpoints are not reliable and can go down temporarily at any time, so we don't guarantee 24/7 uptime for all features.</p>
+      <a class="btn btn-primary" href="/feedback">Give feedback</a>
+    </div>
+  </footer>
+</body>
+</html>

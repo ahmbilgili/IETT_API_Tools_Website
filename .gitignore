@@ -8,3 +8,4 @@ line_service/__pycache__/*
 *.env
 keys
 __pycache__/
+compose.yaml

@@ -1,47 +1,29 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block head %}
 <title>Feedback</title>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex flex-row justify-content-center">
-    <div class="form-div d-flex flex-column justify-content-center p-4">
-        <h1 class="d-flex flex-row justify-content-center mt-3"><strong>Feedback</strong></h1>
-        <form method="post">
-            {{ form.csrf_token }}
-            <div class="form-group">
-                <label for="exampleFormControlInput1">Email Address (can be left empty)</label>
-                {{ form.email(placeholder="email", class="form-control") }}
-            </div>
-            <div class="form-group">
-                <label for="exampleFormControlTextarea1">Feedback</label>
-                {{ form.feedback(placeholder="message", class="form-control", style="height: 100px; width: 800px;") }}
-            </div>
-            
-            <div class="row g-2 align-items-center mt-2">
-                <div class="col-auto">
-                    <img src="data:image/png;base64,{{ captcha }}" alt="CAPTCHA">
-                </div>
-                
-                <div class="col">
-                    {{ form.captcha(placeholder="Enter captcha", class="form-control") }}
-                </div>
-            </div>
-            <div class="d-flex justify-content-end">
-                <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 10px;">Submit</button>
-            </div>
-
-            {% if message is defined %}
-                <div class="row mt-2 text-center">
-                    <div class="col-12"><p class="text-success"><strong>{{message}}</strong></p></div>
-                </div>
-            {% endif %}
-            {% if error is defined %}
-                <div class="row mt-2 text-center">
-                    <div class="col-12"><p class="text-danger"><strong>{{error}}</strong></p></div>
-                </div>
-            {% endif %}
-        </form>
-    </div>
+<div class="page-head">
+  <h1>Feedback</h1>
+  <p>Found a problem or have a suggestion? Every message is read carefully.</p>
 </div>
+{% if message is defined %}{{ ui.notice(message, "success") }}{% endif %}
+{% if error is defined %}{{ ui.notice(error) }}{% endif %}
+<form class="panel" method="POST">
+  {{ form.csrf_token }}
+  <div class="fields">
+    <div class="field full">
+      <label for="email">Email address (optional)</label>
+      {{ form.email(type="email", placeholder="you@example.com", class="form-control", autocomplete="email") }}
+    </div>
+    <div class="field full">
+      <label for="feedback">Feedback</label>
+      {{ form.feedback(class="form-control", rows=5) }}
+    </div>
+    {{ ui.captcha_field(form, captcha) }}
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Send feedback</button></div>
+</form>
 {% endblock %}
