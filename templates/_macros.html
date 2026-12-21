@@ -1,0 +1,33 @@
+{# message is either a string or WTForms' form.errors.values() (lists of strings) #}
+{% macro notice(message, kind="error") %}
+<div class="message {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+  {% if message is string %}{{ message }}{% else %}
+    {% for errors in message %}{% for error in errors %}<div>{{ error }}</div>{% endfor %}{% endfor %}
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro line_code_field(form, hint="", full=false) %}
+<div class="field{{ ' full' if full }}">
+  <label for="line_code">Line code</label>
+  {{ form.line_code(placeholder="e.g. KM18", class="form-control", autocomplete="off") }}
+  <p class="hint">{{ hint }} <a href="https://iett.istanbul/RouteStation/Search" target="_blank" rel="noopener">Look up line codes</a></p>
+</div>
+{% endmacro %}
+
+{% macro captcha_field(form, captcha) %}
+<div class="field full">
+  <label for="captcha">Type the characters in the image</label>
+  <div class="captcha">
+    <img src="data:image/png;base64,{{ captcha }}" alt="CAPTCHA">
+    {{ form.captcha(value="", class="form-control", autocomplete="off", autocapitalize="none", spellcheck="false") }}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro results_head(title, count) %}
+<div class="results-head">
+  <h2>{{ title }}</h2>
+  <span>{{ count }} {{ "result" if count == 1 else "results" }}</span>
+</div>
+{% endmacro %}

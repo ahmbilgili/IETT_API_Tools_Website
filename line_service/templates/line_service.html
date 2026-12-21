@@ -1,80 +1,51 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block head %}
 <title>Line Service</title>
 {% endblock %}
 
 {% block content %}
-
-<div class="d-flex flex-row justify-content-center">
-    <div class="form-div d-flex flex-column">
-        <h1 class="d-flex flex-row justify-content-center mt-3"><strong>Line Service</strong></h1>
-        <div class="card bg-light">
-            <div class="card-body">
-                <p>This service displays information about given line.</p>
-                <p>Field expects line code. (Line codes: <a href=https://iett.istanbul/RouteStation/Search>https://iett.istanbul/RouteStation/Search</a>)</p> 
-                <p>Leave the field empty to see all lines.</p>
-            </div>
-        </div>
-        <form class="container mt-2 mb-5" method="POST">
-            {{ form.csrf_token }}
-            
-            <div class="mx-auto" style="max-width: 550px;">
-                
-                <div class="row g-2 mb-2">
-                    <div class="col-12">
-                        {{ form.line_code(placeholder="Line Code (e.g. KM18)", class="form-control w-100") }}
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-center">
-                    <div class="col-auto">
-                        <img src="data:image/png;base64,{{ captcha }}" alt="CAPTCHA">
-                    </div>
-                    
-                    <div class="col">
-                        {{ form.captcha(placeholder="Enter captcha", class="form-control") }}
-                    </div>
-                    
-                    <div class="col-auto">
-                        <button class="btn btn-primary px-4" type="submit">
-                            Search
-                        </button>
-                    </div>
-                </div>
-                {% if message is defined %}
-                    <div class="row mt-2">
-                        <div class="col-12 text-center">
-                            <p class="text-danger"><strong>{{message}}</strong></p>
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
-        </form>
-    </div>
+<div class="page-head">
+  <h1>Line Service</h1>
+  <p>Look up the name, region and trip time of a bus line.</p>
 </div>
-{% if result is defined %}
-    <table class="table table-bordered table-hover">
-        <thead>
-            <tr>
-            <th scope="col">Line code</th>
-            <th scope="col">Line name</th>
-            <th scope="col">Complete line name</th>
-            <th scope="col">Region</th>
-            <th scope="col">Two-way trip time (minutes)</th>
+{% if message is defined %}{{ ui.notice(message) }}{% endif %}
+<form class="panel" method="POST">
+  {{ form.csrf_token }}
+  <div class="fields">
+    {{ ui.line_code_field(form, "Leave empty to see all lines.", full=true) }}
+    {{ ui.captcha_field(form, captcha) }}
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Search</button></div>
+</form>
 
-            </tr>
-        </thead>
-        <tbody>
-            {% for element in result %}
-                <tr>
-                    <td>{{element["Line code"]}}</td>
-                    <td>{{element["Line name"]}}</td>
-                    <td>{{element["Complete line name"]}}</td>
-                    <td>{{element["Region"]}}</td>
-                    <td>{{element["Two-way trip time"]}}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
+{% if result is defined %}
+<section class="results">
+  {{ ui.results_head("Lines", result|length) }}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Lines">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Line code</th>
+          <th scope="col">Line name</th>
+          <th scope="col">Complete line name</th>
+          <th scope="col">Region</th>
+          <th scope="col">Two-way trip time (minutes)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for element in result %}
+        <tr>
+          <td><span class="line-sign">{{ element["Line code"] }}</span></td>
+          <td>{{ element["Line name"] }}</td>
+          <td>{{ element["Complete line name"] }}</td>
+          <td>{{ element["Region"] }}</td>
+          <td>{{ element["Two-way trip time"] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
+</section>
 {% endif %}
 {% endblock %}

@@ -1,131 +1,87 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block head %}
 <title>Departure Hours</title>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex flex-row justify-content-center">
-    <div class="form-div d-flex flex-column justify-content-center">
-        <h1 class="d-flex flex-row justify-content-center mt-3"><strong>Departure Hours</strong></h1>
-        <div class="card bg-light d-flex flex-row justify-content-center">
-            <div class="card-body">
-                <p>This service displays information about departure hours of the given line.</p>
-                <p>First field expects line code. (Line codes: <a href=https://iett.istanbul/RouteStation/Search>https://iett.istanbul/RouteStation/Search</a>)</p> 
-                <p>Second field expects day type (weekday/saturday/sunday).</p> 
-                <p>Third field will appear after submitting the form. Expects the direction you wish to travel to.</p> 
-            </div>
-        </div>
-        {% if status == "initial" %}
-        <form class="container mt-2 mb-5" method="POST">
-            {{ form.csrf_token }}
-            <div class="mx-auto" style="max-width: 650px;">
-                <div class="row g-2 align-items-center">
-                    <div class="col">
-                        {{ form.line_code(placeholder="Line Code (e.g. KM18)", class="form-control") }}
-                    </div>
-                    <div class="col">
-                        {{ form.day(placeholder="Day", class="form-control") }}
-                    </div>
-                    <div class="col-auto">
-                        <button class="btn btn-primary px-4" type="submit" style="border-radius: 0.375rem;">
-                            Search
-                        </button> 
-                    </div>
-                </div>
-
-                {% if message is defined %}
-                    <div class="row mt-2 text-center">
-                        <div class="col-12"><p class="text-danger"><strong>{{message}}</strong></p></div>
-                    </div>
-                {% endif %}
-            </div>
-        </form>
-
-        {% else %}
-        <div class="mx-auto mb-3" style="max-width: 700px;">
-            <div class="card bg-light border-0">
-                <div class="card-body py-2 text-center">
-                    <p class="mb-0">Line chosen: <strong>{{line_info}}</strong></p>
-                </div>
-            </div>
-        </div>
-
-        <form class="container mt-2 mb-5" method="POST">
-            {{ form.csrf_token }}
-            <div class="mx-auto" style="max-width: 1000px;">
-                <div class="row g-2 mb-2">
-                    <div class="col">
-                        {{ form.line_code(placeholder="Line Code (e.g. KM18)", class="form-control") }}
-                    </div>
-                    <div class="col">
-                        {{ form.day(placeholder="Day (e.g. Weekday)", class="form-control") }}
-                    </div>
-                    <div class="col">
-                        {{ form.direction(placeholder="Direction (e.g. Kurtköy)", class="form-control") }}
-                    </div>
-                    <div class="col-auto">
-                        <button class="btn btn-primary px-4" type="submit" style="border-radius: 0.375rem;">
-                            Search
-                        </button>
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-center">
-                    <div class="col-auto">
-                        <img src="data:image/png;base64,{{ captcha }}" alt="CAPTCHA" 
-                            style="height: 65px; border-radius: 0.375rem; display: block;">
-                    </div>
-                    <div class="col">
-                        {{ form.captcha(placeholder="Enter captcha", class="form-control") }}
-                    </div>
-                </div>
-
-                {% if message is defined %}
-                    <div class="row mt-2 text-center">
-                        <div class="col-12"><p class="text-danger"><strong>{{message}}</strong></p></div>
-                    </div>
-                {% endif %}
-            </div>
-        </form>
-        {% endif %}
-    </div>
+<div class="page-head">
+  <h1>Departure Hours</h1>
+  <p>See when a bus line departs. Choose the line and day first, then the direction.</p>
 </div>
-{% if result is defined %}
-    <table class="table table-bordered table-hover">
-        <thead>
-            <tr>
-            <th scope="col">Line code</th>
-            <th scope="col">Line name</th>
-            <th scope="col">Route</th>
-            <th scope="col">Direction</th>
-            <th scope="col">Day type</th>
-            <th scope="col">Time information</th>
+{% if message is defined %}{{ ui.notice(message) }}{% endif %}
+<form class="panel" method="POST">
+  {{ form.csrf_token }}
+  {% if line_info is defined %}
+  <p class="chosen-line">Line chosen: <strong>{{ line_info[0] }}</strong></p>
+  {% endif %}
+  <div class="fields">
+    {{ ui.line_code_field(form) }}
+    <div class="field">
+      <label for="day">Day</label>
+      {{ form.day(class="form-select") }}
+    </div>
+    {# The handler treats a submitted "direction" as the second step, so only render it there #}
+    {% if status != "initial" %}
+    <div class="field full">
+      <label for="direction">Direction</label>
+      {% set stops = (line_info[0] or "").split("-")[:2] if line_info is defined else [] %}
+      {% if stops|length == 2 %}
+      <select class="form-select" id="direction" name="direction">
+        {% for stop in stops %}<option value="{{ stop|trim }}">To {{ stop|trim }}</option>{% endfor %}
+      </select>
+      {% else %}
+      {{ form.direction(placeholder="e.g. Kurtköy", class="form-control") }}
+      {% endif %}
+    </div>
+    {{ ui.captcha_field(form, captcha) }}
+    {% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ "Continue" if status == "initial" else "Search" }}</button>
+  </div>
+</form>
 
-            </tr>
-        </thead>
-        <tbody>
-            {% for element in result[0] %}
-                {% if result[1] == loop.index0 %}
-                    <tr class="table-success">
-                        <td>{{element["Line code"]}}</td>
-                        <td>{{element["Line name"]}}</td>
-                        <td>{{element["Route"]}}</td>
-                        <td>{{element["Direction"]}}</td>
-                        <td>{{element["Day type"]}}</td>
-                        <td>{{element["Time information"]}}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td>{{element["Line code"]}}</td>
-                        <td>{{element["Line name"]}}</td>
-                        <td>{{element["Route"]}}</td>
-                        <td>{{element["Direction"]}}</td>
-                        <td>{{element["Day type"]}}</td>
-                        <td>{{element["Time information"]}}</td>
-                    </tr>
-                {% endif %}
-            {% endfor %}
-        </tbody>
+{% if result is defined %}
+{% set departures, next_index = result %}
+<section class="results">
+  {% if next_index is not none and next_index >= 0 %}
+  {% set upcoming = departures[next_index] %}
+  <div class="next-departure">
+    <div class="clock">{{ upcoming["Time information"] }}</div>
+    <div>
+      <p><strong>Next departure in this timetable</strong></p>
+      <p>{{ upcoming["Line code"] }} to {{ upcoming["Direction"]|trim }}, {{ upcoming["Day type"] }}</p>
+    </div>
+  </div>
+  {% endif %}
+  {{ ui.results_head("Timetable", departures|length) }}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Timetable">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Line code</th>
+          <th scope="col">Line name</th>
+          <th scope="col">Route</th>
+          <th scope="col">Direction</th>
+          <th scope="col">Day type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for element in departures %}
+        <tr{% if next_index == loop.index0 %} class="next"{% endif %}>
+          <td class="time">{{ element["Time information"] }}</td>
+          <td><span class="line-sign">{{ element["Line code"] }}</span></td>
+          <td>{{ element["Line name"] }}</td>
+          <td>{{ element["Route"] }}</td>
+          <td>{{ element["Direction"] }}</td>
+          <td>{{ element["Day type"] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
+  </div>
+</section>
 {% endif %}
 {% endblock %}
