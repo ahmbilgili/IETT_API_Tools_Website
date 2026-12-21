@@ -1,10 +1,10 @@
 # Displays scheduled departure hours of given bus line on given weekdays and given direction
 # Removed exception handling mechanism from this script. When an exception is raised, it will be caught on flask app files.
 
-from zeep import Client, Settings
 import json
 import sys
 from .utils import functions as helper_functions
+from .utils.iett_client import proxied_client
 from . import line_service
 import datetime
 
@@ -29,7 +29,7 @@ def validate_and_format_line_code_day(line_code, day):
     return output_dict
     
 def soap_call(input_line_code):
-    client = Client(wsdl=wsdl)
+    client = proxied_client(wsdl)
     line_hours_response = client.service.GetPlanlananSeferSaati_json(input_line_code)
 
     if len(line_hours_response) == 2:

@@ -1,9 +1,9 @@
 # Displays general information about given bus line
 
-import zeep
 import json
 import lxml.etree
 from .utils import functions as helper_functions
+from .utils.iett_client import proxied_client
 
 translate_dict = {"HAT_KODU": "Line code", "HAT_ADI": "Line name", "TAM_HAT_ADI": "Complete line name", "HAT_DURUMU": "Line status", "BOLGE": "Region", "SEFER_SURESI": "Two-way trip time"}
 wsdl = "scripts/xml/durak_hat_bilgi.xml"
@@ -13,7 +13,7 @@ def take_line_code(line_code_input):
     return line_code
 
 def soap_call(line_code):
-    client = zeep.Client(wsdl=wsdl)
+    client = proxied_client(wsdl)
     line_service_response = client.service.HatServisi_GYY(line_code) # returns lxml.etree._Element
     return line_service_response
 

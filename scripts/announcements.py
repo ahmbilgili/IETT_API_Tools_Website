@@ -1,10 +1,10 @@
 # Lists announcements for the given bus line
 # If you cannot recover from an exception, no need to catch it.
 
-import zeep
 import json
 import os
 from .utils import functions as helper_functions
+from .utils.iett_client import proxied_client
 import threading
 import sys
 
@@ -17,7 +17,7 @@ def format_line_code(line_code_input):
     return line_code
 
 def soap_call():
-    client = zeep.Client(wsdl=wsdl)
+    client = proxied_client(wsdl)
     announcements_response = client.service.GetDuyurular_json()
 
     if len(announcements_response) == 0:
