@@ -8,6 +8,7 @@ from departure_hours.app import departure_hours_bp
 from line_service.app import line_service_bp
 from feedback.app import feedback_bp
 from version.app import version_bp
+from health.app import health_bp
 
 from captcha.image import ImageCaptcha
 import random
@@ -30,6 +31,7 @@ app.register_blueprint(departure_hours_bp)
 app.register_blueprint(line_service_bp)
 app.register_blueprint(feedback_bp)
 app.register_blueprint(version_bp)
+app.register_blueprint(health_bp)
 
 csrf = CSRFProtect(app=app)
 csrf.init_app(app)
